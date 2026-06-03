@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微光成炬 - 大学生成长数字展览</title>
+    <style>
+        :root {
+            --bg-deep: #060a18;
+            --bg-card: #0d1229;
+            --gold: #f0c060;
+            --gold-bright: #ffd780;
+            --cyan: #00d4ff;
+            --cyan-dark: #0088aa;
+            --blue: #4da6ff;
+            --purple: #b388ff;
+            --pink: #ff6b9d;
+            --green: #4ade80;
+            --red-warm: #ff6b6b;
+            --white: #e8e8f0;
+            --text-secondary: #a0a5c0;
+            --font-cn: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            --font-display: 'Georgia', 'STSong', 'Songti SC', 'Noto Serif SC', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #1a2040 #060a18;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060a18;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a2040;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2a3050;
+        }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--white);
+            font-family: var(--font-cn);
+            overflow-x: hidden;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ============ 星空背景Canvas ============ */
+        #starfield-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ============ 主滚动容器 ============ */
+        .main-scroll {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============ Section通用样式 ============ */
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 60px 24px;
+            overflow: hidden;
+        }
+        .section-inner {
+            max-width: 800px;
+            width: 100%;
+            z-index: 2;
+            position: relative;
+        }
+
+        /* ============ 第①部分：开场页 ============ */
+        #section-opening {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .opening-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3.6rem);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #fff;
+            margin-bottom: 8px;
+            text-shadow: 0 0 60px rgba(240, 192, 96, 0.5);
+            opacity: 0;
+            animation: fadeInUp 1.2s ease forwards;
+            animation-delay: 0.3s;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .typewriter-line {
+            font-size: clamp(1.1rem, 2.8vw, 1.5rem);
+            color: #d0d4e8;
+            min-height: 1.8em;
+            letter-spacing: 0.04em;
+            margin: 6px 0;
+            opacity: 0;
+            animation: fadeIn 0.6s ease forwards;
+            animation-delay: 1.6s;
+        }
+        .typewriter-line:nth-of-type(2) {
+            animation-delay: 2.3s;
+        }
+        .typewriter-line:nth-of-type(3) {
+            animation-delay: 3s;
+        }
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: #f0c060;
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.7s step-end infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px 40px;
+            justify-content: center;
+            margin-top: 48px;
+            opacity: 0;
+            animation: fadeInUp 1s ease forwards;
+            animation-delay: 3.6s;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: clamp(2.2rem, 5vw, 3.4rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #f0c060, #ffd780);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.02em;
+            line-height: 1.2;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a0a5c0;
+            letter-spacing: 0.06em;
+            margin-top: 4px;
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #606880;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            animation: floatHint 2.5s ease-in-out infinite;
+            opacity: 0;
+            animation-delay: 4.5s;
+        }
+        @keyframes floatHint {
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateX(-50%) translateY(-12px);
+                opacity: 1;
+            }
+        }
+
+        /* ============ 第②部分：成长时间轴 ============ */
+        #section-timeline {
+            padding: 80px 24px 100px;
+            min-height: auto;
+        }
+        .timeline-phase {
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .timeline-phase.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .phase-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            display: block;
+            animation: pulseIcon 3s ease-in-out infinite;
+        }
+        @keyframes pulseIcon {
+            0%,
+            100% {
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            50% {
+                transform: scale(1.12);
+                filter: brightness(1.4);
+            }
+        }
+        .phase-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f0c060;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+        .phase-desc {
+            font-size: 1.05rem;
+            color: #c8cde0;
+            max-width: 600px;
+            line-height: 1.8;
+        }
+        .sub-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 20px;
+        }
+        @media (max-width: 640px) {
+            .sub-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .sub-card {
+            background: rgba(20, 28, 55, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 22px 20px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .sub-card:hover {
+            border-color: rgba(240, 192, 96, 0.35);
+            box-shadow: 0 0 40px rgba(240, 192, 96, 0.1);
+            transform: translateY(-3px);
+        }
+        .sub-card-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .sub-card h4 {
+            font-size: 1.1rem;
+            color: #fff;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+        .sub-card p {
+            font-size: 0.9rem;
+            color: #a0a5c0;
+            line-height: 1.6;
+        }
+        .sub-card .accent-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 40%;
+            border-radius: 0 0 3px 0;
+            opacity: 0.6;
+        }
+        .accent-gold {
+            background: #f0c060;
+        }
+        .accent-cyan {
+            background: #00d4ff;
+        }
+        .accent-purple {
+            background: #b388ff;
+        }
+
+        /* Canvas点缀容器 */
+        .canvas-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        /* ============ 第③部分：志愿服务页 ============ */
+        #section-volunteer {
+            position: relative;
+            min-height: 100vh;
+            padding: 60px 24px;
+        }
+        #section-volunteer .section-inner {
+            text-align: center;
+            z-index: 2;
+        }
+        .volunteer-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 50px rgba(255, 215, 128, 0.5);
+        }
+        .volunteer-subtitle {
+            font-size: 1rem;
+            color: #b0b5d0;
+            letter-spacing: 0.05em;
+            margin-bottom: 32px;
+        }
+        .volunteer-highlight {
+            background: rgba(20, 28, 55, 0.8);
+            border: 1px solid rgba(255, 200, 100, 0.25);
+            border-radius: 20px;
+            padding: 32px 24px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            margin-bottom: 24px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        .volunteer-highlight h3 {
+            font-size: 1.3rem;
+            color: #f0c060;
+            letter-spacing: 0.05em;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .volunteer-highlight ul {
+            list-style: none;
+            padding: 0;
+        }
+        .volunteer-highlight ul li {
+            padding: 6px 0 6px 22px;
+            position: relative;
+            color: #d8dce8;
+            font-size: 0.95rem;
+            letter-spacing: 0.03em;
+        }
+        .volunteer-highlight ul li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: #f0c060;
+            font-size: 0.7rem;
+            top: 9px;
+        }
+        .volunteer-card-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 640px) {
+            .volunteer-card-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .volunteer-card {
+            background: rgba(20, 28, 55, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 20px 18px;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            text-align: left;
+        }
+        .volunteer-card h4 {
+            color: #ffd780;
+            font-size: 1rem;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+        }
+        .volunteer-card p {
+            color: #a0a5c0;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+        #stadium-particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ============ 第④部分：科技页 ============ */
+        #section-tech {
+            position: relative;
+            min-height: 100vh;
+            padding: 60px 24px;
+        }
+        #section-tech .section-inner {
+            text-align: center;
+            z-index: 2;
+        }
+        .tech-title {
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.06em;
+            margin-bottom: 20px;
+        }
+        .tech-title span {
+            background: linear-gradient(135deg, #00d4ff, #4da6ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-top: 28px;
+        }
+        @media (max-width: 700px) {
+            .tech-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 440px) {
+            .tech-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .tech-card {
+            background: rgba(15, 22, 45, 0.8);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 14px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .tech-card:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 0 50px rgba(0, 180, 220, 0.2);
+            transform: translateY(-4px);
+        }
+        .tech-card-icon {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .tech-card h4 {
+            color: #fff;
+            font-size: 1rem;
+            letter-spacing: 0.03em;
+            margin-bottom: 4px;
+        }
+        .tech-card p {
+            color: #9098b8;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+        #code-rain-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.35;
+        }
+        #ai-lines-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        /* ============ 第⑤部分：筑梦之树 ============ */
+        #section-tree {
+            position: relative;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        #section-tree .tree-label {
+            font-size: 1.3rem;
+            color: #c0c5e0;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+        }
+        #tree-canvas {
+            display: block;
+            cursor: pointer;
+            max-width: 100%;
+            border-radius: 16px;
+            transition: filter 0.5s ease;
+        }
+        #tree-canvas:hover {
+            filter: brightness(1.1);
+        }
+        .tree-hint {
+            color: #707890;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            margin-top: 12px;
+            animation: floatHint 3s ease-in-out infinite;
+        }
+
+        /* ============ 模态弹窗 ============ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-box {
+            background: #111a30;
+            border: 1px solid rgba(240, 192, 96, 0.4);
+            border-radius: 20px;
+            padding: 32px 26px;
+            max-width: 440px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            transform: translateY(20px);
+            transition: transform 0.35s ease;
+            position: relative;
+        }
+        .modal-overlay.active .modal-box {
+            transform: translateY(0);
+        }
+        .modal-box .leaf-emoji {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 8px;
+            animation: pulseIcon 2s ease-in-out infinite;
+        }
+        .modal-box h3 {
+            font-size: 1.5rem;
+            color: #f0c060;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+        }
+        .modal-box p {
+            color: #c8cde0;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin: 4px 0;
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #8890b0;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 4px 8px;
+            border-radius: 50%;
+        }
+        .modal-close:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ============ 第⑥部分：结尾页 ============ */
+        #section-ending {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        #section-ending .ending-line {
+            font-family: var(--font-display);
+            font-size: clamp(1.3rem, 3vw, 2rem);
+            color: #fff;
+            letter-spacing: 0.06em;
+            margin: 8px 0;
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all 0.8s ease;
+        }
+        #section-ending .ending-line.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .ending-final {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            margin-top: 24px;
+            background: linear-gradient(135deg, #f0c060, #ffd780, #f0c060);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s ease;
+        }
+        .ending-final.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .ending-year {
+            font-size: 1.2rem;
+            color: #8890b0;
+            letter-spacing: 0.08em;
+            margin-top: 10px;
+            opacity: 0;
+            transition: all 1s ease;
+            transition-delay: 0.4s;
+        }
+        .ending-year.visible {
+            opacity: 1;
+        }
+        #firework-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* ============ 响应式微调 ============ */
+        @media (max-width: 480px) {
+            .section {
+                padding: 40px 16px;
+            }
+            .sub-card {
+                padding: 16px 14px;
+            }
+            .volunteer-highlight {
+                padding: 20px 16px;
+            }
+            .volunteer-highlight h3 {
+                font-size: 1.1rem;
+            }
+            .modal-box {
+                padding: 24px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 星空背景 -->
+    <canvas id="starfield-canvas"></canvas>
+
+    <!-- 主滚动内容 -->
+    <div class="main-scroll">
+
+        <!-- ① 开场页 -->
+        <section class="section" id="section-opening">
+            <div class="section-inner" style="text-align:center;">
+                <h1 class="opening-title">微光成炬</h1>
+                <p class="typewriter-line" id="tw-line1">我是受助者<span class="typewriter-cursor"></span></p>
+                <p class="typewriter-line" id="tw-line2">也是追梦人</p>
+                <p class="typewriter-line" id="tw-line3">更是奋斗者</p>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-number" data-target="15" data-suffix="%">0%</div>
+                        <div class="stat-label">学业成绩前</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" data-target="20" data-suffix="+">0+</div>
+                        <div class="stat-label">校园活动</div>
+                    </div>
+                    <div class="stat-item">
+                        <!-- 志愿时长改为70+ -->
+                        <div class="stat-number" data-target="70" data-suffix="+">0+</div>
+                        <div class="stat-label">志愿服务时长</div>
+                    </div>
+                </div>
+            </div>
+            <p class="scroll-hint" style="opacity:0;animation-delay:4.5s;">向下滑动 · 开启成长之旅</p>
+        </section>
+
+        <!-- ② 成长时间轴 -->
+        <section class="section" id="section-timeline">
+            <div class="section-inner">
+                <!-- 第一阶段 -->
+                <div class="timeline-phase" data-animate>
+                    <span class="phase-icon">🎒</span>
+                    <h3 class="phase-title">初入大学</h3>
+                    <p class="phase-desc">初入大学时，我也曾迷茫与不安。但国家资助政策，让我能够安心学习，勇敢追逐梦想。</p>
+                </div>
+                <!-- 第二阶段：全面成长 -->
+                <div class="timeline-phase" data-animate>
+                    <span class="phase-icon">🌱</span>
+                    <h3 class="phase-title">全面成长</h3>
+                    <div class="sub-grid">
+                        <div class="sub-card">
+                            <span class="accent-line accent-cyan"></span>
+                            <span class="sub-card-icon">📚</span>
+                            <h4>学习成长</h4>
+                            <p>学业成绩位列专业前15%<br>积极参与AI+X专题项目<br>学习鸿蒙嵌入式开发<br>不断提升专业能力</p>
+                        </div>
+                        <div class="sub-card">
+                            <span class="accent-line accent-gold"></span>
+                            <span class="sub-card-icon">🏐</span>
+                            <h4>校园服务</h4>
+                            <p>担任排球比赛记分员<br>参与运动会开幕方阵表演<br>积极参与校园集体活动</p>
+                        </div>
+                        <div class="sub-card" style="grid-column:1/-1;max-width:400px;justify-self:center;width:100%;">
+                            <span class="accent-line accent-purple"></span>
+                            <span class="sub-card-icon">📰</span>
+                            <h4>班级工作</h4>
+                            <p>担任班级宣传委员<br>负责团课新闻稿撰写<br>记录班级成长瞬间</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ③ 志愿服务页 -->
+        <section class="section" id="section-volunteer">
+            <canvas id="stadium-particle-canvas"></canvas>
+            <div class="section-inner">
+                <h2 class="volunteer-title">青春因奉献而闪耀</h2>
+                <p class="volunteer-subtitle">—— 中超赛事志愿服务 · 观众灯海中的青春身影</p>
+                <div class="volunteer-highlight">
+                    <h3>⚽ 中超赛事志愿服务</h3>
+                    <ul>
+                        <li>负责观众检票，保障入场秩序</li>
+                        <li>维持场馆秩序，守护赛事安全</li>
+                        <li>在人潮涌动的体育场，见证青春的力量</li>
+                        <!-- 累计服务时长改为70+ -->
+                        <li>累计服务超70小时，收获无数感动</li>
+                    </ul>
+                </div>
+                <div class="volunteer-card-row">
+                    <div class="volunteer-card">
+                        <h4>🏫 寒假返校宣传</h4>
+                        <p>向高中学弟学妹分享大学生活，讲述青春与梦想的故事，传递希望的种子。</p>
+                    </div>
+                    <div class="volunteer-card">
+                        <h4>🤝 社区志愿服务</h4>
+                        <p>参与社区公益活动，在服务中感受责任与担当，让青春在奉献中闪光。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ④ 科技页 -->
+        <section class="section" id="section-tech">
+            <canvas id="code-rain-canvas"></canvas>
+            <canvas id="ai-lines-canvas"></canvas>
+            <div class="section-inner">
+                <h2 class="tech-title">科技<span>赋能</span>未来</h2>
+                <div class="tech-grid">
+                    <div class="tech-card">
+                        <span class="tech-card-icon">🤖</span>
+                        <h4>AI+X专题项目</h4>
+                        <p>探索人工智能跨学科应用，在科技前沿不断前行</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-card-icon">🧠</span>
+                        <h4>人工智能应用</h4>
+                        <p>深入研究AI技术，用智慧创造更多可能</p>
+                    </div>
+                    <div class="tech-card">
+                        <span class="tech-card-icon">💻</span>
+                        <h4>鸿蒙嵌入式开发</h4>
+                        <p>学习国产操作系统，在科技浪潮中不断前行</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ⑤ 筑梦之树 -->
+        <section class="section" id="section-tree">
+            <p class="tree-label">🌳 筑梦之树</p>
+            <canvas id="tree-canvas" width="700" height="560"></canvas>
+            <p class="tree-hint">👆 点击树叶，查看成长故事</p>
+        </section>
+
+        <!-- ⑥ 结尾页 -->
+        <section class="section" id="section-ending">
+            <p class="ending-line" data-ending>从受助到自助</p>
+            <p class="ending-line" data-ending>从追梦到圆梦</p>
+            <p class="ending-line" data-ending>青春因奋斗而精彩</p>
+            <p class="ending-final" data-ending>助学 · 筑梦 · 铸人</p>
+            <p class="ending-year" data-ending>2026</p>
+        </section>
+    </div>
+
+    <!-- 模态弹窗 -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-box" id="modal-box">
+            <button class="modal-close" id="modal-close">&times;</button>
+            <span class="leaf-emoji" id="modal-emoji">🍃</span>
+            <h3 id="modal-title">奉献</h3>
+            <p id="modal-text">中超赛事志愿服务<br>维持场馆秩序</p>
+        </div>
+    </div>
+
+    <!-- 烟花Canvas -->
+    <canvas id="firework-canvas"></canvas>
+
+    <script>
+        (function() {
+            // ==================== 工具函数 ====================
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            // ==================== 星空背景 ====================
+            const starCanvas = $('#starfield-canvas');
+            const starCtx = starCanvas.getContext('2d');
+            let stars = [];
+            const STAR_COUNT = 180;
+
+            function resizeStarCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                starCanvas.width = window.innerWidth * dpr;
+                starCanvas.height = window.innerHeight * dpr;
+                starCanvas.style.width = window.innerWidth + 'px';
+                starCanvas.style.height = window.innerHeight + 'px';
+                starCtx.setTransform(1, 0, 0, 1, 0, 0);
+                starCtx.scale(dpr, dpr);
+            }
+
+            function createStars() {
+                stars = [];
+                for (let i = 0; i < STAR_COUNT; i++) {
+                    stars.push({
+                        x: Math.random() * window.innerWidth,
+                        y: Math.random() * window.innerHeight,
+                        r: Math.random() * 2.2 + 0.4,
+                        twinkleSpeed: Math.random() * 0.015 + 0.004,
+                        twinkleOffset: Math.random() * Math.PI * 2,
+                        baseAlpha: Math.random() * 0.6 + 0.4,
+                        driftX: (Math.random() - 0.5) * 0.15,
+                        driftY: (Math.random() - 0.5) * 0.1,
+                    });
+                }
+            }
+
+            function drawStars(time) {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                starCtx.clearRect(0, 0, w, h);
+                for (const s of stars) {
+                    const alpha = s.baseAlpha + Math.sin(time * s.twinkleSpeed + s.twinkleOffset) * 0.35;
+                    const a = Math.max(0.15, Math.min(1, alpha));
+                    starCtx.fillStyle = `rgba(210,220,255,${a})`;
+                    starCtx.beginPath();
+                    starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    starCtx.fill();
+                    // 微漂移
+                    s.x += s.driftX;
+                    s.y += s.driftY;
+                    if (s.x < -10) s.x = w + 10;
+                    if (s.x > w + 10) s.x = -10;
+                    if (s.y < -10) s.y = h + 10;
+                    if (s.y > h + 10) s.y = -10;
+                }
+                // 偶尔有流星
+                if (Math.random() < 0.003) {
+                    const mx = Math.random() * w;
+                    const my = Math.random() * h * 0.5;
+                    starCtx.strokeStyle = 'rgba(255,255,255,0.7)';
+                    starCtx.lineWidth = 1;
+                    starCtx.beginPath();
+                    starCtx.moveTo(mx, my);
+                    starCtx.lineTo(mx + 60 + Math.random() * 80, my + 25 + Math.random() * 20);
+                    starCtx.stroke();
+                }
+            }
+            resizeStarCanvas();
+            createStars();
+            window.addEventListener('resize', () => {
+                resizeStarCanvas();
+                createStars();
+            });
+
+            // ==================== 打字机效果 ====================
+            const twLine1 = $('#tw-line1');
+            const twLine2 = $('#tw-line2');
+            const twLine3 = $('#tw-line3');
+            const fullText1 = '我是受助者';
+            const fullText2 = '也是追梦人';
+            const fullText3 = '更是奋斗者';
+
+            function typeWriter(el, text, onComplete, startDelay = 0) {
+                el.textContent = '';
+                let i = 0;
+                const cursor = document.createElement('span');
+                cursor.className = 'typewriter-cursor';
+                el.appendChild(cursor);
+                const interval = setInterval(() => {
+                    if (i < text.length) {
+                        const char = text[i];
+                        const textNode = document.createTextNode(char);
+                        el.insertBefore(textNode, cursor);
+                        i++;
+                    } else {
+                        clearInterval(interval);
+                        cursor.remove();
+                        if (onComplete) onComplete();
+                    }
+                }, 70);
+                if (startDelay > 0) {
+                    // 通过延迟启动来实现
+                    const origInterval = interval;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        const newInterval = setInterval(() => {
+                            if (i < text.length) {
+                                const char = text[i];
+                                const textNode = document.createTextNode(char);
+                                el.insertBefore(textNode, cursor);
+                                i++;
+                            } else {
+                                clearInterval(newInterval);
+                                cursor.remove();
+                                if (onComplete) onComplete();
+                            }
+                        }, 70);
+                    }, startDelay);
+                }
+            }
+            // 初始隐藏
+            twLine1.textContent = '';
+            twLine2.textContent = '';
+            twLine3.textContent = '';
+            twLine1.style.opacity = '1';
+            twLine2.style.opacity = '1';
+            twLine3.style.opacity = '1';
+            setTimeout(() => typeWriter(twLine1, fullText1, () => {
+                setTimeout(() => typeWriter(twLine2, fullText2, () => {
+                    setTimeout(() => typeWriter(twLine3, fullText3, null), 200);
+                }), 400);
+            }), 400);
+
+            // ==================== 数字跳动 ====================
+            function animateNumbers() {
+                const statNumbers = $$('.stat-number');
+                statNumbers.forEach(el => {
+                    const target = parseInt(el.dataset.target);
+                    const suffix = el.dataset.suffix || '';
+                    const duration = 1800;
+                    const startTime = performance.now();
+
+                    function update(now) {
+                        const elapsed = now - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        const current = Math.round(target * eased);
+                        el.textContent = current + suffix;
+                        if (progress < 1) {
+                            requestAnimationFrame(update);
+                        } else {
+                            el.textContent = target + suffix;
+                        }
+                    }
+                    requestAnimationFrame(update);
+                });
+            }
+            // 开场数字动画在页面加载后启动
+            setTimeout(animateNumbers, 3500);
+
+            // ==================== 滚动触发动画 ====================
+            const observerOptions = { threshold: 0.2, rootMargin: '0px 0px -40px 0px' };
+            const scrollObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            // 观察时间轴阶段
+            $$('.timeline-phase[data-animate]').forEach(el => scrollObserver.observe(el));
+            // 观察结尾文字
+            $$('[data-ending]').forEach(el => scrollObserver.observe(el));
+
+            // 滚动提示
+            const scrollHint = $('.scroll-hint');
+            setTimeout(() => {
+                scrollHint.style.opacity = '1';
+            }, 4500);
+
+            // ==================== 体育场粒子Canvas ====================
+            const stadiumCanvas = $('#stadium-particle-canvas');
+            const stadiumCtx = stadiumCanvas.getContext('2d');
+            let stadiumParticles = [];
+            let stadiumAnimId = null;
+            let stadiumVisible = false;
+
+            function resizeStadiumCanvas() {
+                const rect = stadiumCanvas.parentElement.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                stadiumCanvas.width = rect.width * dpr;
+                stadiumCanvas.height = rect.height * dpr;
+                stadiumCanvas.style.width = rect.width + 'px';
+                stadiumCanvas.style.height = rect.height + 'px';
+                stadiumCtx.setTransform(1, 0, 0, 1, 0, 0);
+                stadiumCtx.scale(dpr, dpr);
+            }
+
+            function createStadiumParticles() {
+                const w = stadiumCanvas.parentElement.getBoundingClientRect().width;
+                const h = stadiumCanvas.parentElement.getBoundingClientRect().height;
+                stadiumParticles = [];
+                for (let i = 0; i < 120; i++) {
+                    stadiumParticles.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        r: Math.random() * 3 + 1,
+                        alpha: Math.random(),
+                        pulseSpeed: Math.random() * 0.03 + 0.01,
+                        pulseOffset: Math.random() * Math.PI * 2,
+                        color: Math.random() < 0.6 ? '255,200,100' : '255,220,180',
+                    });
+                }
+            }
+
+            function animateStadiumParticles(time) {
+                if (!stadiumVisible) {
+                    stadiumAnimId = requestAnimationFrame(animateStadiumParticles);
+                    return;
+                }
+                const w = stadiumCanvas.parentElement.getBoundingClientRect().width;
+                const h = stadiumCanvas.parentElement.getBoundingClientRect().height;
+                stadiumCtx.clearRect(0, 0, w, h);
+                for (const p of stadiumParticles) {
+                    const a = 0.3 + Math.sin(time * p.pulseSpeed + p.pulseOffset) * 0.5;
+                    const alpha = Math.max(0.08, Math.min(0.9, a));
+                    stadiumCtx.fillStyle = `rgba(${p.color},${alpha})`;
+                    stadiumCtx.shadowColor = `rgba(${p.color},${alpha * 0.8})`;
+                    stadiumCtx.shadowBlur = p.r * 4;
+                    stadiumCtx.beginPath();
+                    stadiumCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    stadiumCtx.fill();
+                }
+                stadiumCtx.shadowBlur = 0;
+                stadiumAnimId = requestAnimationFrame(animateStadiumParticles);
+            }
+            resizeStadiumCanvas();
+            createStadiumParticles();
+            stadiumAnimId = requestAnimationFrame(animateStadiumParticles);
+
+            const stadiumObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    stadiumVisible = entry.isIntersecting;
+                    if (stadiumVisible) {
+                        resizeStadiumCanvas();
+                        createStadiumParticles();
+                    }
+                });
+            }, { threshold: 0.15 });
+            stadiumObserver.observe($('#section-volunteer'));
+
+            // ==================== 代码雨Canvas ====================
+            const codeRainCanvas = $('#code-rain-canvas');
+            const codeRainCtx = codeRainCanvas.getContext('2d');
+            let codeDrops = [];
+            let codeRainAnimId = null;
+            let codeRainVisible = false;
+            const codeChars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+
+            function resizeCodeRainCanvas() {
+                const rect = codeRainCanvas.parentElement.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                codeRainCanvas.width = rect.width * dpr;
+                codeRainCanvas.height = rect.height * dpr;
+                codeRainCanvas.style.width = rect.width + 'px';
+                codeRainCanvas.style.height = rect.height + 'px';
+                codeRainCtx.setTransform(1, 0, 0, 1, 0, 0);
+                codeRainCtx.scale(dpr, dpr);
+            }
+
+            function initCodeRain() {
+                const w = codeRainCanvas.parentElement.getBoundingClientRect().width;
+                const h = codeRainCanvas.parentElement.getBoundingClientRect().height;
+                const fontSize = 14;
+                const cols = Math.floor(w / fontSize);
+                codeDrops = [];
+                for (let i = 0; i < cols; i++) {
+                    codeDrops.push({
+                        x: i * fontSize,
+                        y: Math.random() * h - h,
+                        speed: Math.random() * 3 + 2,
+                        fontSize: fontSize,
+                        charIndex: Math.floor(Math.random() * codeChars.length),
+                    });
+                }
+            }
+
+            function animateCodeRain(time) {
+                if (!codeRainVisible) {
+                    codeRainAnimId = requestAnimationFrame(animateCodeRain);
+                    return;
+                }
+                const w = codeRainCanvas.parentElement.getBoundingClientRect().width;
+                const h = codeRainCanvas.parentElement.getBoundingClientRect().height;
+                codeRainCtx.fillStyle = 'rgba(6,10,24,0.25)';
+                codeRainCtx.fillRect(0, 0, w, h);
+                codeRainCtx.fillStyle = '#0f8';
+                codeRainCtx.font = '14px monospace';
+                for (const drop of codeDrops) {
+                    const char = codeChars[Math.floor(Math.random() * codeChars.length)];
+                    const alpha = 0.3 + Math.random() * 0.5;
+                    codeRainCtx.fillStyle = `rgba(0,220,180,${alpha})`;
+                    codeRainCtx.fillText(char, drop.x, drop.y);
+                    drop.y += drop.speed;
+                    if (drop.y > h + 40) {
+                        drop.y = -20;
+                        drop.x = Math.floor(Math.random() * (w / 14)) * 14;
+                    }
+                }
+                codeRainAnimId = requestAnimationFrame(animateCodeRain);
+            }
+            resizeCodeRainCanvas();
+            initCodeRain();
+            codeRainAnimId = requestAnimationFrame(animateCodeRain);
+
+            const codeRainObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    codeRainVisible = entry.isIntersecting;
+                    if (codeRainVisible) {
+                        resizeCodeRainCanvas();
+                        initCodeRain();
+                    }
+                });
+            }, { threshold: 0.15 });
+            codeRainObserver.observe($('#section-tech'));
+
+            // ==================== AI线条Canvas ====================
+            const aiLinesCanvas = $('#ai-lines-canvas');
+            const aiLinesCtx = aiLinesCanvas.getContext('2d');
+            let aiNodes = [];
+            let aiLinesAnimId = null;
+            let aiLinesVisible = false;
+
+            function resizeAiLinesCanvas() {
+                const rect = aiLinesCanvas.parentElement.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                aiLinesCanvas.width = rect.width * dpr;
+                aiLinesCanvas.height = rect.height * dpr;
+                aiLinesCanvas.style.width = rect.width + 'px';
+                aiLinesCanvas.style.height = rect.height + 'px';
+                aiLinesCtx.setTransform(1, 0, 0, 1, 0, 0);
+                aiLinesCtx.scale(dpr, dpr);
+            }
+
+            function initAiNodes() {
+                const w = aiLinesCanvas.parentElement.getBoundingClientRect().width;
+                const h = aiLinesCanvas.parentElement.getBoundingClientRect().height;
+                aiNodes = [];
+                const count = 18;
+                for (let i = 0; i < count; i++) {
+                    aiNodes.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.6,
+                        vy: (Math.random() - 0.5) * 0.6,
+                        r: Math.random() * 2.5 + 1.5,
+                    });
+                }
+            }
+
+            function animateAiLines(time) {
+                if (!aiLinesVisible) {
+                    aiLinesAnimId = requestAnimationFrame(animateAiLines);
+                    return;
+                }
+                const w = aiLinesCanvas.parentElement.getBoundingClientRect().width;
+                const h = aiLinesCanvas.parentElement.getBoundingClientRect().height;
+                aiLinesCtx.clearRect(0, 0, w, h);
+                // 更新节点
+                for (const n of aiNodes) {
+                    n.x += n.vx;
+                    n.y += n.vy;
+                    if (n.x < 0 || n.x > w) n.vx *= -1;
+                    if (n.y < 0 || n.y > h) n.vy *= -1;
+                }
+                // 绘制连线
+                for (let i = 0; i < aiNodes.length; i++) {
+                    for (let j = i + 1; j < aiNodes.length; j++) {
+                        const dx = aiNodes[i].x - aiNodes[j].x;
+                        const dy = aiNodes[i].y - aiNodes[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const maxDist = 180;
+                        if (dist < maxDist) {
+                            const alpha = (1 - dist / maxDist) * 0.5;
+                            aiLinesCtx.strokeStyle = `rgba(0,200,240,${alpha})`;
+                            aiLinesCtx.lineWidth = 0.6;
+                            aiLinesCtx.beginPath();
+                            aiLinesCtx.moveTo(aiNodes[i].x, aiNodes[i].y);
+                            aiLinesCtx.lineTo(aiNodes[j].x, aiNodes[j].y);
+                            aiLinesCtx.stroke();
+                        }
+                    }
+                }
+                // 绘制节点
+                for (const n of aiNodes) {
+                    const glow = 0.5 + Math.sin(time * 0.004 + n.x) * 0.3;
+                    aiLinesCtx.fillStyle = `rgba(0,212,255,${glow})`;
+                    aiLinesCtx.shadowColor = 'rgba(0,200,240,0.7)';
+                    aiLinesCtx.shadowBlur = n.r * 5;
+                    aiLinesCtx.beginPath();
+                    aiLinesCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                    aiLinesCtx.fill();
+                }
+                aiLinesCtx.shadowBlur = 0;
+                aiLinesAnimId = requestAnimationFrame(animateAiLines);
+            }
+            resizeAiLinesCanvas();
+            initAiNodes();
+            aiLinesAnimId = requestAnimationFrame(animateAiLines);
+
+            const aiLinesObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    aiLinesVisible = entry.isIntersecting;
+                    if (aiLinesVisible) {
+                        resizeAiLinesCanvas();
+                        initAiNodes();
+                    }
+                });
+            }, { threshold: 0.15 });
+            aiLinesObserver.observe($('#section-tech'));
+
+            // ==================== 筑梦之树 ====================
+            const treeCanvas = $('#tree-canvas');
+            const treeCtx = treeCanvas.getContext('2d');
+            const treeContainer = $('#section-tree');
+            let treeLeaves = []; // {x, y, r, label, color, detailTitle, detailText}
+            let treeHoveredLeaf = -1;
+            let treeScale = 1;
+            let treeOffsetX = 0;
+            let treeOffsetY = 0;
+
+            const leafData = [
+                { label: '奋斗', color: '#f0c060', glowColor: '#ffe0a0', title: '奋斗', text: '学业成绩前15%<br>不断突破自我' },
+                { label: '责任', color: '#4da6ff', glowColor: '#80c8ff', title: '责任', text: '班级宣传委员<br>记录班级成长瞬间' },
+                { label: '奉献', color: '#ff6b6b', glowColor: '#ffaaaa', title: '奉献', text: '中超赛事志愿服务<br>维持场馆秩序<br>累计服务70+小时' },
+                { label: '成长', color: '#4ade80', glowColor: '#80f0a0', title: '成长', text: '从迷茫到坚定<br>全面发展的大学时光' },
+                { label: '理想', color: '#b388ff', glowColor: '#d0b8ff', title: '理想', text: '追逐科技梦想<br>在AI领域不断探索' },
+                { label: '科技', color: '#00d4ff', glowColor: '#60e8ff', title: '科技', text: 'AI+X专题项目<br>鸿蒙嵌入式开发' },
+                { label: '青春', color: '#ff6b9d', glowColor: '#ffb0cc', title: '青春', text: '排球记分员<br>运动会方阵表演<br>青春飞扬的岁月' },
+            ];
+
+            function buildTreeStructure() {
+                const cw = treeCanvas.width;
+                const ch = treeCanvas.height;
+                treeScale = 1;
+                treeOffsetX = 0;
+                treeOffsetY = 0;
+                // 树根在底部中央偏下
+                const rootX = cw / 2;
+                const rootY = ch - 55;
+                // 主干
+                const trunkTopX = rootX;
+                const trunkTopY = ch * 0.38;
+                // 分支点
+                const branchPoints = [
+                    { x: trunkTopX - 90, y: trunkTopY - 20 },
+                    { x: trunkTopX - 20, y: trunkTopY - 60 },
+                    { x: trunkTopX + 30, y: trunkTopY - 55 },
+                    { x: trunkTopX + 85, y: trunkTopY - 15 },
+                    { x: trunkTopX - 55, y: trunkTopY - 100 },
+                    { x: trunkTopX + 50, y: trunkTopY - 95 },
+                    { x: trunkTopX + 5, y: trunkTopY - 130 },
+                ];
+                // ★ 树叶半径增大：原为22+8，现改为30+12，范围30~42
+                treeLeaves = branchPoints.map((bp, i) => ({
+                    x: bp.x,
+                    y: bp.y,
+                    r: 30 + Math.random() * 12,
+                    label: leafData[i].label,
+                    color: leafData[i].color,
+                    glowColor: leafData[i].glowColor,
+                    title: leafData[i].title,
+                    text: leafData[i].text,
+                }));
+            }
+
+            function drawTree(time) {
+                const cw = treeCanvas.width;
+                const ch = treeCanvas.height;
+                treeCtx.clearRect(0, 0, cw, ch);
+
+                const rootX = cw / 2;
+                const rootY = ch - 55;
+                const trunkTopX = rootX;
+                const trunkTopY = ch * 0.38;
+
+                // 树根光晕
+                const rootGlow = treeCtx.createRadialGradient(rootX, rootY + 15, 10, rootX, rootY + 15, 80);
+                rootGlow.addColorStop(0, 'rgba(240,192,96,0.5)');
+                rootGlow.addColorStop(0.5, 'rgba(240,180,80,0.2)');
+                rootGlow.addColorStop(1, 'rgba(240,160,60,0)');
+                treeCtx.fillStyle = rootGlow;
+                treeCtx.fillRect(rootX - 80, rootY - 60, 160, 100);
+
+                // 树根文字
+                treeCtx.fillStyle = '#f0c060';
+                treeCtx.font = 'bold 15px "PingFang SC","Microsoft YaHei",sans-serif';
+                treeCtx.textAlign = 'center';
+                treeCtx.fillText('国家资助', rootX, rootY + 30);
+
+                // 主干
+                treeCtx.strokeStyle = '#8B6914';
+                treeCtx.lineWidth = 14;
+                treeCtx.lineCap = 'round';
+                treeCtx.beginPath();
+                treeCtx.moveTo(rootX, rootY);
+                treeCtx.lineTo(trunkTopX, trunkTopY);
+                treeCtx.stroke();
+                // 主干渐变高光
+                const trunkGrad = treeCtx.createLinearGradient(rootX - 7, 0, rootX + 7, 0);
+                trunkGrad.addColorStop(0, '#6b4f10');
+                trunkGrad.addColorStop(0.4, '#a07820');
+                trunkGrad.addColorStop(0.6, '#a07820');
+                trunkGrad.addColorStop(1, '#5a3e0c');
+                treeCtx.strokeStyle = trunkGrad;
+                treeCtx.lineWidth = 10;
+                treeCtx.beginPath();
+                treeCtx.moveTo(rootX, rootY);
+                treeCtx.lineTo(trunkTopX, trunkTopY);
+                treeCtx.stroke();
+
+                // 分支
+                const branchDefs = [
+                    { fromX: trunkTopX, fromY: trunkTopY, toX: trunkTopX - 90, toY: trunkTopY - 20, lw: 6 },
+                    { fromX: trunkTopX, fromY: trunkTopY, toX: trunkTopX - 20, toY: trunkTopY - 60, lw: 5 },
+                    { fromX: trunkTopX, fromY: trunkTopY, toX: trunkTopX + 30, toY: trunkTopY - 55, lw: 5 },
+                    { fromX: trunkTopX, fromY: trunkTopY, toX: trunkTopX + 85, toY: trunkTopY - 15, lw: 6 },
+                    { fromX: trunkTopX - 20, fromY: trunkTopY - 60, toX: trunkTopX - 55, toY: trunkTopY - 100,
+                    lw: 3.5 },
+                    { fromX: trunkTopX + 30, fromY: trunkTopY - 55, toX: trunkTopX + 50, toY: trunkTopY - 95, lw: 3.5 },
+                    { fromX: trunkTopX, fromY: trunkTopY - 30, toX: trunkTopX + 5, toY: trunkTopY - 130, lw: 3 },
+                ];
+                for (const b of branchDefs) {
+                    treeCtx.strokeStyle = '#7a5a18';
+                    treeCtx.lineWidth = b.lw;
+                    treeCtx.lineCap = 'round';
+                    treeCtx.beginPath();
+                    treeCtx.moveTo(b.fromX, b.fromY);
+                    treeCtx.lineTo(b.toX, b.toY);
+                    treeCtx.stroke();
+                }
+
+                // 叶子节点
+                for (let i = 0; i < treeLeaves.length; i++) {
+                    const leaf = treeLeaves[i];
+                    const pulse = 1 + Math.sin(time * 0.003 + i * 1.2) * 0.15;
+                    const r = leaf.r * pulse;
+                    // 外发光
+                    const glowGrad = treeCtx.createRadialGradient(leaf.x, leaf.y, r * 0.4, leaf.x, leaf.y, r * 2.2);
+                    glowGrad.addColorStop(0, leaf.glowColor);
+                    glowGrad.addColorStop(0.5, leaf.color + '88');
+                    glowGrad.addColorStop(1, 'transparent');
+                    treeCtx.fillStyle = glowGrad;
+                    treeCtx.beginPath();
+                    treeCtx.arc(leaf.x, leaf.y, r * 2.2, 0, Math.PI * 2);
+                    treeCtx.fill();
+                    // 主体
+                    const bodyGrad = treeCtx.createRadialGradient(leaf.x - r * 0.2, leaf.y - r * 0.2, r * 0.1, leaf.x, leaf
+                        .y, r);
+                    bodyGrad.addColorStop(0, '#ffffff');
+                    bodyGrad.addColorStop(0.4, leaf.color);
+                    bodyGrad.addColorStop(1, leaf.color + '88');
+                    treeCtx.fillStyle = bodyGrad;
+                    treeCtx.beginPath();
+                    treeCtx.arc(leaf.x, leaf.y, r, 0, Math.PI * 2);
+                    treeCtx.fill();
+                    // 边框
+                    treeCtx.strokeStyle = leaf.glowColor;
+                    treeCtx.lineWidth = 1.5;
+                    treeCtx.stroke();
+                    // 标签
+                    treeCtx.fillStyle = '#fff';
+                    treeCtx.font = `bold ${Math.round(r*0.55)}px "PingFang SC","Microsoft YaHei",sans-serif`;
+                    treeCtx.textAlign = 'center';
+                    treeCtx.textBaseline = 'middle';
+                    treeCtx.fillText(leaf.label, leaf.x, leaf.y);
+                    // hover高亮
+                    if (i === treeHoveredLeaf) {
+                        treeCtx.strokeStyle = '#fff';
+                        treeCtx.lineWidth = 3;
+                        treeCtx.shadowColor = '#fff';
+                        treeCtx.shadowBlur = 20;
+                        treeCtx.beginPath();
+                        treeCtx.arc(leaf.x, leaf.y, r + 4, 0, Math.PI * 2);
+                        treeCtx.stroke();
+                        treeCtx.shadowBlur = 0;
+                    }
+                }
+
+                // 飘落粒子
+                for (let i = 0; i < 8; i++) {
+                    const px = (Math.sin(time * 0.001 + i * 2.7) * 120) + cw / 2;
+                    const py = ((time * 0.03 + i * 37) % (ch + 60)) - 30;
+                    const pa = 0.4 + Math.abs(Math.sin(time * 0.002 + i)) * 0.5;
+                    treeCtx.fillStyle = `rgba(240,200,120,${pa})`;
+                    treeCtx.beginPath();
+                    treeCtx.arc(px, py, 2.5, 0, Math.PI * 2);
+                    treeCtx.fill();
+                }
+            }
+
+            function getLeafAtPos(mx, my) {
+                for (let i = treeLeaves.length - 1; i >= 0; i--) {
+                    const leaf = treeLeaves[i];
+                    const dx = mx - leaf.x;
+                    const dy = my - leaf.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < leaf.r * 2.2) {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+
+            function handleTreeClick(clientX, clientY) {
+                const rect = treeCanvas.getBoundingClientRect();
+                const scaleX = treeCanvas.width / rect.width;
+                const scaleY = treeCanvas.height / rect.height;
+                const mx = (clientX - rect.left) * scaleX;
+                const my = (clientY - rect.top) * scaleY;
+                const idx = getLeafAtPos(mx, my);
+                if (idx >= 0) {
+                    showModal(idx);
+                }
+            }
+
+            function handleTreeMove(clientX, clientY) {
+                const rect = treeCanvas.getBoundingClientRect();
+                const scaleX = treeCanvas.width / rect.width;
+                const scaleY = treeCanvas.height / rect.height;
+                const mx = (clientX - rect.left) * scaleX;
+                const my = (clientY - rect.top) * scaleY;
+                const idx = getLeafAtPos(mx, my);
+                if (idx !== treeHoveredLeaf) {
+                    treeHoveredLeaf = idx;
+                    treeCanvas.style.cursor = idx >= 0 ? 'pointer' : 'default';
+                }
+            }
+
+            treeCanvas.addEventListener('click', (e) => handleTreeClick(e.clientX, e.clientY));
+            treeCanvas.addEventListener('mousemove', (e) => handleTreeMove(e.clientX, e.clientY));
+            treeCanvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    handleTreeClick(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            treeCanvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) {
+                    handleTreeMove(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            function showModal(idx) {
+                const leaf = treeLeaves[idx];
+                $('#modal-emoji').textContent = '🍃';
+                $('#modal-title').textContent = leaf.title;
+                $('#modal-text').innerHTML = leaf.text.replace(/\n/g, '<br>');
+                $('#modal-overlay').classList.add('active');
+            }
+
+            $('#modal-close').addEventListener('click', () => {
+                $('#modal-overlay').classList.remove('active');
+            });
+            $('#modal-overlay').addEventListener('click', (e) => {
+                if (e.target === $('#modal-overlay')) {
+                    $('#modal-overlay').classList.remove('active');
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && $('#modal-overlay').classList.contains('active')) {
+                    $('#modal-overlay').classList.remove('active');
+                }
+            });
+
+            buildTreeStructure();
+            let treeAnimId;
+            function treeAnimationLoop(time) {
+                drawTree(time);
+                treeAnimId = requestAnimationFrame(treeAnimationLoop);
+            }
+            treeAnimId = requestAnimationFrame(treeAnimationLoop);
+
+            // ==================== 烟花Canvas ====================
+            const fireworkCanvas = $('#firework-canvas');
+            const fwCtx = fireworkCanvas.getContext('2d');
+            let fireworks = [];
+            let fwAnimId = null;
+            let fwTriggered = false;
+            let fwStartTime = 0;
+
+            function resizeFwCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                fireworkCanvas.width = window.innerWidth * dpr;
+                fireworkCanvas.height = window.innerHeight * dpr;
+                fireworkCanvas.style.width = window.innerWidth + 'px';
+                fireworkCanvas.style.height = window.innerHeight + 'px';
+                fwCtx.setTransform(1, 0, 0, 1, 0, 0);
+                fwCtx.scale(dpr, dpr);
+            }
+            resizeFwCanvas();
+            window.addEventListener('resize', resizeFwCanvas);
+
+            class FireworkParticle {
+                constructor(x, y, vx, vy, color, life, size) {
+                    this.x = x;
+                    this.y = y;
+                    this.vx = vx;
+                    this.vy = vy;
+                    this.color = color;
+                    this.life = life;
+                    this.maxLife = life;
+                    this.size = size;
+                    this.gravity = 0.04;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vy += this.gravity;
+                    this.vx *= 0.995;
+                    this.vy *= 0.995;
+                    this.life--;
+                }
+                draw(ctx) {
+                    const alpha = this.life / this.maxLife;
+                    ctx.fillStyle = this.color.replace('1)', `${alpha})`).replace('rgb',
+                        'rgba');
+                    ctx.shadowColor = this.color.replace('1)', `${alpha*0.7})`).replace('rgb', 'rgba');
+                    ctx.shadowBlur = this.size * 4;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * alpha, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+                get dead() { return this.life <= 0; }
+            }
+
+            function spawnFirework(x, y) {
+                const colors = [
+                    'rgb(255,200,80)', 'rgb(255,160,60)', 'rgb(255,120,100)',
+                    'rgb(255,220,120)', 'rgb(240,180,200)', 'rgb(255,180,140)',
+                    'rgb(200,220,255)', 'rgb(255,200,160)', 'rgb(255,240,180)',
+                ];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const count = 60 + Math.floor(Math.random() * 80);
+                const particles = [];
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 5 + 2;
+                    const vx = Math.cos(angle) * speed;
+                    const vy = Math.sin(angle) * speed - 1.5;
+                    const life = 45 + Math.floor(Math.random() * 50);
+                    const size = Math.random() * 3 + 1.5;
+                    particles.push(new FireworkParticle(x, y, vx, vy, color, life, size));
+                }
+                return particles;
+            }
+
+            function triggerFireworks() {
+                if (fwTriggered) return;
+                fwTriggered = true;
+                fwStartTime = performance.now();
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                // 多波烟花
+                const schedule = [
+                    { delay: 0, x: w * 0.25, y: h * 0.35 },
+                    { delay: 400, x: w * 0.7, y: h * 0.3 },
+                    { delay: 800, x: w * 0.5, y: h * 0.25 },
+                    { delay: 1200, x: w * 0.35, y: h * 0.4 },
+                    { delay: 1600, x: w * 0.6, y: h * 0.32 },
+                    { delay: 2000, x: w * 0.45, y: h * 0.28 },
+                    { delay: 2500, x: w * 0.55, y: h * 0.35 },
+                ];
+                schedule.forEach(s => {
+                    setTimeout(() => {
+                        const particles = spawnFirework(s.x, s.y);
+                        fireworks.push(...particles);
+                    }, s.delay);
+                });
+            }
+
+            function animateFireworks(time) {
+                fwCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                for (let i = fireworks.length - 1; i >= 0; i--) {
+                    fireworks[i].update();
+                    fireworks[i].draw(fwCtx);
+                    if (fireworks[i].dead) {
+                        fireworks.splice(i, 1);
+                    }
+                }
+                // 自动清理
+                if (fwTriggered && fireworks.length === 0 && time - fwStartTime > 4000) {
+                    fwCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                }
+                fwAnimId = requestAnimationFrame(animateFireworks);
+            }
+            fwAnimId = requestAnimationFrame(animateFireworks);
+
+            // 监听结尾部分进入视口
+            const endingObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !fwTriggered) {
+                        triggerFireworks();
+                    }
+                });
+            }, { threshold: 0.3 });
+            endingObserver.observe($('#section-ending'));
+
+            // ==================== 全局动画循环（星空） ====================
+            function globalAnimationLoop(time) {
+                drawStars(time);
+                requestAnimationFrame(globalAnimationLoop);
+            }
+            requestAnimationFrame(globalAnimationLoop);
+
+            // ==================== 窗口resize处理 ====================
+            window.addEventListener('resize', () => {
+                resizeStarCanvas();
+                createStars();
+                resizeStadiumCanvas();
+                createStadiumParticles();
+                resizeCodeRainCanvas();
+                initCodeRain();
+                resizeAiLinesCanvas();
+                initAiNodes();
+                resizeFwCanvas();
+                buildTreeStructure();
+            });
+
+            // ==================== 初始化完成 ====================
+            console.log('🌳 微光成炬 - 大学生成长数字展览 已就绪');
+            console.log('   ✅ 志愿服务时长已更新为70+，树叶尺寸增大');
+        })();
+    </script>
+</body>
+</html>
